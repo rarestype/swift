@@ -11,8 +11,12 @@ SOURCES=$1
 # module”
 unset CPLUS_INCLUDE_PATH C_INCLUDE_PATH OBJC_INCLUDE_PATH OBJCPLUS_INCLUDE_PATH CPATH
 
+# libdispatch is linked by the clang this build makes, and Apple’s preset makes that clang default
+# to gold. Linked with lld instead, libdispatch and BlocksRuntime don’t export `_end`, `_edata`
+# and `__bss_start`, and `libswiftDispatch` exports its metadata sections’ bounds
 "$SOURCES/swift/utils/build-script" \
     --release \
+    --llvm-cmake-options=-DCLANG_DEFAULT_LINKER=gold \
     --no-assertions \
     --skip-build-benchmarks \
     --build-swift-static-stdlib \
