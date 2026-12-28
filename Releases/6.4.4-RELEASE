@@ -1,0 +1,12 @@
+# Upstream commits cherry-picked onto the release, one `<swiftlang repository> <commit>` per
+# line. Each must not be in the release yet, and each needs a reproducer in Tests/Reproducers.
+PATCHES="
+swift-corelibs-libdispatch 423a756783ab0eab801fcb2cde2e9c9c834e9399
+"
+
+# rarestype/swift-package-manager, branch rarest/6.4.4, which is the release plus
+# swiftlang/swift-package-manager#10404, our prebuilts defaults, and
+# swiftlang/swift-package-manager#10584, which 6.4.2 and 6.4.3 have and 6.4.4 lost
+SWIFTPM_REVISION=131e3acc561f7332ad992ebef7acf11165710a10
+# swift-syntax versions to build prebuilts for
+SWIFT_SYNTAX_VERSIONS="603.0.2 604.0.0"

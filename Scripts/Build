@@ -1,7 +1,8 @@
 #!/bin/bash
-# Builds the compiler and the standard library from the sources in $1, with the settings that
-# Apple’s `buildbot_linux,no_assertions` preset uses for them, and installs the components
-# that Apple’s toolchain ships into $1/install. Takes about three hours on a 4-core runner.
+# Builds the compiler, the standard library and libdispatch from the sources in $1, with the
+# settings that Apple’s `buildbot_linux,no_assertions` preset uses for them, and installs the
+# components that Apple’s toolchain ships into $1/install. Takes about three hours on a 4-core
+# runner.
 set -euo pipefail
 SOURCES=$1
 
@@ -10,12 +11,18 @@ SOURCES=$1
 # module”
 unset CPLUS_INCLUDE_PATH C_INCLUDE_PATH OBJC_INCLUDE_PATH OBJCPLUS_INCLUDE_PATH CPATH
 
+# libdispatch is linked by the clang this build makes, and Apple’s preset makes that clang default
+# to gold. Linked with lld instead, libdispatch and BlocksRuntime don’t export `_end`, `_edata`
+# and `__bss_start`, and `libswiftDispatch` exports its metadata sections’ bounds
 "$SOURCES/swift/utils/build-script" \
     --release \
+    --llvm-cmake-options=-DCLANG_DEFAULT_LINKER=gold \
     --no-assertions \
     --skip-build-benchmarks \
     --build-swift-static-stdlib \
     --build-swift-static-sdk-overlay \
+    --libdispatch \
+    --install-libdispatch \
     --install-swift \
     --swift-install-components='autolink-driver;compiler;clang-resource-dir-symlink;libexec;stdlib;swift-remote-mirror;sdk-overlay;static-mirror-lib;toolchain-tools;sourcekit-inproc' \
     --install-prefix=/usr \
